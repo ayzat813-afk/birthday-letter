@@ -1,0 +1,335 @@
+﻿<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>写给17岁的你</title>
+
+<style>
+*,*::before,*::after{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    -webkit-tap-highlight-color:transparent;
+}
+
+:root{
+    --black:#060504;
+    --cream:#ede0c8;
+    --gold:#e8b060;
+    --text:#d8c8a8;
+    --dim:#7a6548;
+}
+
+html,body{
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    background:#060504;
+    font-family:Georgia,"STSong","SimSun",serif;
+    color:var(--text);
+}
+
+/* grain */
+#grain{
+    position:fixed; inset:0; pointer-events:none; opacity:.05; z-index:9999;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation:grain .15s steps(1) infinite;
+}
+@keyframes grain{ 0%{background-position:0 0;} 25%{background-position:20px -10px;} 50%{background-position:-15px 15px;} 75%{background-position:10px 20px;} }
+
+.scene{
+    position:fixed; inset:0; display:flex; justify-content:center; align-items:center;
+    flex-direction:column; opacity:0; pointer-events:none; transition:opacity 1s ease;
+}
+.scene.active{ opacity:1; pointer-events:auto; }
+
+/* s0 */
+#s0{ background:#060504; }
+.title{ font-size:30px; letter-spacing:.2em; color:var(--cream); opacity:0; transform:translateY(10px); transition:2s ease; }
+.title.show{ opacity:1; transform:translateY(0); }
+.subtitle{ margin-top:16px; font-size:12px; letter-spacing:.3em; color:#876d4e; opacity:0; transition:2s ease 1s; }
+.subtitle.show{ opacity:1; }
+.tap{ position:absolute; bottom:50px; font-size:11px; letter-spacing:.3em; color:#8f7758; opacity:0; animation:breathe 3s infinite; }
+.tap.show{ opacity:.8; }
+@keyframes breathe{ 0%,100%{opacity:.25;} 50%{opacity:.8;} }
+
+/* s1 */
+#s1{ background:radial-gradient(circle at center,#22170f 0%,#090807 70%); }
+.guide{ position:absolute; top:40px; font-size:13px; letter-spacing:.15em; color:#8b704d; opacity:0; transition:1.5s; }
+.guide.show{ opacity:1; }
+.cat{ position:absolute; font-size:34px; cursor:pointer; transition: left 4s linear, top 4s linear, opacity .5s ease, transform .5s ease; }
+.progress{ position:absolute; bottom:40px; display:flex; gap:12px; }
+.dot{ width:6px; height:6px; border-radius:50%; background:#473521; transition:.5s; }
+.dot.on{ background:#d9a96b; box-shadow:0 0 8px rgba(255,190,100,.5); transform:scale(1.5); }
+
+/* s2 */
+.candle-wrap{ display:flex; flex-direction:column; align-items:center; opacity:0; transition:2s; }
+.candle-wrap.show{ opacity:1; }
+.flame{ width:18px; height:36px; background: radial-gradient(circle at 50% 70%, #fff8cc 0%, #ffcb63 35%, #ff8b2b 70%, transparent 100%); border-radius:50% 50% 40% 40%; animation:flicker 1.8s infinite ease-in-out; filter:blur(.2px); }
+@keyframes flicker{ 0%,100%{transform:scale(1) rotate(-1deg);} 50%{transform:scale(1.08,.95) rotate(2deg);} }
+.candle{ width:22px; height:90px; background:linear-gradient(#f2e5ca,#d6c3a1); border-radius:3px; }
+.candle-text{ margin-top:50px; font-size:12px; letter-spacing:.2em; color:#9f7d4d; opacity:0; transition:2s; }
+.candle-text.show{ opacity:.7; }
+
+/* s3: 3D Letter */
+#s3 { background:#090705; perspective: 1200px; }
+.letter-card { position: relative; width: 85vw; max-width: 480px; height: 75vh; transform-style: preserve-3d; }
+
+.letter-cover {
+    position: absolute; inset: 0; background: #1a1510; border: 1px solid #332a20; z-index: 5;
+    transform-origin: left; transition: transform 1.6s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex; justify-content: center; align-items: center; backface-visibility: hidden;
+    box-shadow: 10px 0 30px rgba(0,0,0,0.5); pointer-events: none;
+}
+.letter-cover.open { transform: rotateY(-135deg); }
+.cover-inner { font-size: 14px; letter-spacing: 0.4em; color: var(--dim); border: 1px solid var(--dim); padding: 25px 10px; writing-mode: vertical-rl; }
+
+.letter-scroll {
+    position: absolute; inset: 0; background: #120e0a; padding: 40px 25px; overflow-y: auto; z-index: 1;
+    border: 1px solid #251f18; opacity: 0; transition: opacity 1s ease 0.8s;
+    -webkit-overflow-scrolling: touch;
+}
+.letter-scroll.show { opacity: 1; }
+.letter-scroll::-webkit-scrollbar { width: 0; }
+
+.letter-title{ text-align:center; font-size:22px; margin-bottom:50px; color:#e0cfb2; opacity:0; transform:translateY(10px); transition:1.2s; line-height:1.8; }
+.letter-title.show{ opacity:1; transform:none; }
+.lp{ line-height:2.15; margin-bottom:38px; font-size:16px; opacity:0; transform:translateY(15px); transition:1.5s ease; color:rgba(220,200,170,.88); letter-spacing:.03em; }
+.lp.show{ opacity:1; transform:none; }
+.sign{ text-align:right; margin-top:70px; opacity:0; transition:2s; padding-bottom: 80px;}
+.sign.show{ opacity:1; }
+
+.click-hint {
+    text-align: center; font-size: 10px; color: #554433; margin-top: 20px; 
+    letter-spacing: 2px; opacity: 0; transition: 1s;
+}
+.click-hint.show { opacity: 0.6; }
+
+/* s4 */
+.end{ font-size:28px; color:#c8ab7a; opacity:0; transition:2s; }
+.end.show{ opacity:.7; }
+.buttons{ position:absolute; bottom:40px; display:flex; gap:50px; opacity:0; transition:2s; }
+.buttons.show{ opacity:1; }
+.btn{ background:none; border:none; font-size:12px; letter-spacing:.2em; color:#b4905d; font-family:inherit; cursor:pointer; }
+
+.touch-spark{ position:fixed; pointer-events:none; z-index:99999; animation:spark 1.2s forwards; }
+.touch-spark.dot{ width:4px; height:4px; border-radius:50%; background:#e4bf83; }
+@keyframes spark{ 0%{ opacity:1; transform:translate(-50%,-50%) scale(1); } 100%{ opacity:0; transform:translate(-50%,-90px) scale(.4); } }
+</style>
+</head>
+
+<body>
+<div id="grain"></div>
+
+<!-- s0 -->
+<div class="scene active" id="s0">
+    <div class="title" id="title">写给17岁的你</div>
+    <div class="subtitle" id="sub">For Yelana.</div>
+    <div class="tap" id="tap">触摸开始</div>
+</div>
+
+<!-- s1 -->
+<div class="scene" id="s1">
+    <div class="guide" id="guide">先抓住几只逃跑的小猫吧。</div>
+    <div class="progress"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+</div>
+
+<!-- s2 -->
+<div class="scene" id="s2">
+    <div class="candle-wrap" id="candleWrap"><div class="flame"></div><div class="candle"></div></div>
+    <div class="candle-text" id="candleText">触摸打开信</div>
+</div>
+
+<!-- s3 -->
+<div class="scene" id="s3">
+    <div class="letter-card">
+        <div class="letter-cover" id="letterCover"><div class="cover-inner">17th Birthday</div></div>
+        <div class="letter-scroll" id="letterScroll">
+            <div class="letter-title" id="letterTitle">叶拉娜，生日快乐。</div>
+            <div id="letterBody"></div>
+            <div class="sign" id="sign">
+                <div style="letter-spacing:.12em;">Ayzat.</div>
+                <div style="font-size:12px; margin-top:10px; color:#8d724d; letter-spacing:.18em; font-style:italic;">Proud of you always.</div>
+            </div>
+            <div class="click-hint" id="clickHint">点击空白处继续阅读</div>
+        </div>
+    </div>
+</div>
+
+<!-- s4 -->
+<div class="scene" id="s4">
+    <div class="end" id="end">ᓚᘏᗢ</div>
+    <div class="buttons" id="buttons">
+        <button class="btn" id="replay">再看一遍</button>
+        <button class="btn" id="lights">关灯</button>
+    </div>
+</div>
+
+<script>
+const LETTERS = [
+    "17岁了。先问你几个问题——最近有没有好好学习？上课有没有认真听讲？老师讲题的时候有没有走神？作业有没有按时交？",
+    "希望你都答“有”。",
+    "但其实，比这些更让我想知道的是你过得好不好。睡眠够不够，每天早上有没有喝一杯温水，有没有偶尔停下来看看窗外发一会儿呆。高一真的不轻松，课多、压力大，身边的人都在拼，有时候连“累了”这两个字都说不出口，因为好像大家都一样累，说了也没意义。",
+    "但我想告诉你，你现在正在经历的那些——成绩单上的数字、考试前的焦虑、和同学之间那些说不清楚的微妙关系——真的只是你人生很小很小的一部分。",
+    "眼前的这些会过去，这道题不会做会过去，这次考砸了也会过去，但你的身体和心情，是要跟着你很久很久的。",
+    "所以想休息了就休息，不用每一分钟都活得很用力。",
+    "说起来，我们快一年没见了。有时候会忽然想起你，也不知道你现在是什么样子，有没有长高，笑起来还是不是那样。",
+    "这一年你经历了什么我也不完全知道，但我知道你一直在努力。高中的节奏很快，一转眼就是一学期，好像还没来得及认真感受就已经过去了。",
+    "但你这个人，不只是这些。你比你的成绩单有趣得多，也丰富得多，不要让那张纸定义你是谁。",
+    "还有人际关系这件事。高中的圈子很小，每天对着同一群人，有时候会觉得某些关系很重要、某些摩擦很难受，好像天大的事。",
+    "但你以后会遇到很多很多人，现在让你费心思的那些，大多数几年后都会变得很轻。不是叫你不在乎身边的人，而是真的不值得为了维系一段让你消耗的关系耗掉自己。",
+    "你值得被认真对待，记住这个。",
+    "有时候我在想，17岁是一个很奇妙的年纪。还没有完全长大，但已经开始承受很多真实的重量——压力是真的，委屈是真的，有时候对未来的茫然也是真的。",
+    "没有人真的在17岁就想清楚了，那些看起来想清楚的人，大部分只是还没遇到更大的问题。",
+    "你现在感受到的那些困惑，不是你的问题，是这个年纪本来就该有的东西。带着它往前走就好，不用急着解决。",
+    "我希望你在17岁这一年，偶尔可以对自己松一松。不是叫你躺平，是真的，心疼自己一点。",
+    "考完试了出去吃一顿好的，难受了就睡一觉，不想说话就不说，不用随时都表现得很好。你已经很好了，一直都是。",
+    "我五月底要回国，先去上海待一段时间，6月底就能见到你们了。离现在其实也没多久了，我很期待。",
+    "不管这一年过得顺不顺，有没有哭过，有没有觉得很难，都没关系。",
+    "不管怎样，我一直都为你感到骄傲。",
+    "生日快乐，叶拉娜。好好的。"
+];
+
+let currentScene = 0;
+let caughtCats = 0;
+let letterIndex = 0;
+let isLetterReady = false;
+
+function show(i) {
+    document.querySelectorAll(".scene").forEach(s => s.classList.remove("active"));
+    document.getElementById(`s${i}`).classList.add("active");
+    currentScene = i;
+}
+
+window.onload = () => {
+    setTimeout(() => {
+        document.getElementById("title").classList.add("show");
+        setTimeout(() => {
+            document.getElementById("sub").classList.add("show");
+            setTimeout(() => document.getElementById("tap").classList.add("show"), 700);
+        }, 700);
+    }, 300);
+};
+
+document.addEventListener("pointerdown", e => {
+    if (e.target.classList.contains("cat") || e.target.classList.contains("btn")) return;
+    
+    // 生成火花
+    const s = document.createElement("div");
+    s.className = "touch-spark dot";
+    s.style.left = e.clientX + "px"; s.style.top = e.clientY + "px";
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 1200);
+
+    if (currentScene === 0) { show(1); startCats(); }
+    else if (currentScene === 2) { show(3); startLetter(); }
+    else if (currentScene === 3 && isLetterReady) { nextParagraph(); }
+});
+
+function startCats() {
+    document.getElementById("guide").classList.add("show");
+    const s1 = document.getElementById("s1");
+    const icons = ["🐱", "🐈", "😺", "😸", "😻"];
+    for (let i = 0; i < 5; i++) {
+        const c = document.createElement("div");
+        c.className = "cat"; c.textContent = icons[i];
+        c.style.left = Math.random()*80+10+"vw"; c.style.top = Math.random()*70+10+"vh";
+        c.onclick = (e) => {
+            e.stopPropagation();
+            c.style.opacity = 0; c.style.transform = "scale(1.4)";
+            setTimeout(() => c.remove(), 400);
+            document.querySelectorAll(".dot")[caughtCats].classList.add("on");
+            caughtCats++;
+            if (caughtCats >= 5) {
+                setTimeout(() => {
+                    show(2);
+                    setTimeout(() => {
+                        document.getElementById("candleWrap").classList.add("show");
+                        setTimeout(() => document.getElementById("candleText").classList.add("show"), 2000);
+                    }, 400);
+                }, 1000);
+            }
+        };
+        s1.appendChild(c);
+        (function move(){
+            if(!c.parentNode) return;
+            c.style.left = Math.random()*80+10+"vw"; c.style.top = Math.random()*70+10+"vh";
+            setTimeout(move, 3500);
+        })();
+    }
+}
+
+function startLetter() {
+    const cover = document.getElementById("letterCover");
+    const scroll = document.getElementById("letterScroll");
+    const body = document.getElementById("letterBody");
+    
+    // 初始化重置
+    body.innerHTML = "";
+    letterIndex = 0;
+    isLetterReady = false;
+    document.getElementById("letterTitle").classList.remove("show");
+    document.getElementById("sign").classList.remove("show");
+    document.getElementById("clickHint").classList.remove("show");
+
+    // 翻页动画
+    setTimeout(() => {
+        cover.classList.add("open");
+        scroll.classList.add("show");
+        setTimeout(() => {
+            document.getElementById("letterTitle").classList.add("show");
+            isLetterReady = true; // 允许点击出字
+            document.getElementById("clickHint").classList.add("show");
+        }, 1500);
+    }, 600);
+}
+
+function nextParagraph() {
+    if (letterIndex >= LETTERS.length) {
+        if (!document.getElementById("sign").classList.contains("show")) {
+            document.getElementById("sign").classList.add("show");
+            document.getElementById("clickHint").classList.remove("show");
+            // 签名出现后，过几秒进结局
+            setTimeout(() => {
+                show(4);
+                setTimeout(() => {
+                    document.getElementById("end").classList.add("show");
+                    setTimeout(() => document.getElementById("buttons").classList.add("show"), 1500);
+                }, 500);
+            }, 6000);
+        }
+        return;
+    }
+
+    const body = document.getElementById("letterBody");
+    const p = document.createElement("p");
+    p.className = "lp";
+    p.textContent = LETTERS[letterIndex];
+    body.appendChild(p);
+    
+    // 强制重绘后加类名触发动画
+    p.offsetHeight; 
+    p.classList.add("show");
+    
+    letterIndex++;
+    
+    // 提示词隐藏
+    document.getElementById("clickHint").style.opacity = "0";
+}
+
+document.getElementById("replay").onclick = () => {
+    caughtCats = 0;
+    document.querySelectorAll(".dot").forEach(d => d.classList.remove("on"));
+    document.getElementById("letterCover").classList.remove("open");
+    document.getElementById("letterScroll").classList.remove("show");
+    show(0);
+};
+
+document.getElementById("lights").onclick = () => {
+    document.body.style.transition = "3s";
+    document.body.style.opacity = "0";
+};
+</script>
+</body>
+</html>
